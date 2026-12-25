@@ -23,6 +23,7 @@ body {
   color: var(--ui-ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -97,7 +98,7 @@ body {
 
 .intro-title {
   font-family: var(--font-serif);
-  font-weight: 300;
+  font-weight: 400;
   font-size: clamp(1.85rem, 7.2vw, 5.2rem);
   letter-spacing: clamp(0.12em, 1.8vw, 0.3em);
   text-indent: clamp(0.12em, 1.8vw, 0.3em);
@@ -109,7 +110,7 @@ body {
   margin-top: 0.9rem;
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   font-size: clamp(1.05rem, 2.2vw, 1.38rem);
   letter-spacing: 0.08em;
   color: rgba(255, 250, 238, 0.8);
@@ -171,7 +172,7 @@ body {
 /* ---------- Minimal Scroll & Phase HUD ---------- */
 .scroll-rail {
   position: fixed;
-  right: 18px;
+  right: calc(18px + env(safe-area-inset-right));
   top: 50%;
   transform: translateY(-50%);
   width: 2px;
@@ -192,8 +193,8 @@ body {
 
 .phase-caption {
   position: fixed;
-  top: 24px;
-  left: 28px;
+  top: calc(24px + env(safe-area-inset-top));
+  left: calc(28px + env(safe-area-inset-left));
   z-index: 15;
   pointer-events: none;
   font-family: var(--font-serif);
@@ -211,7 +212,7 @@ body {
 
 .scroll-cue {
   position: fixed;
-  bottom: 28px;
+  bottom: calc(28px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   z-index: 15;
@@ -248,8 +249,8 @@ body {
 
 .interact-hint {
   position: fixed;
-  bottom: 26px;
-  left: 28px;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  left: calc(28px + env(safe-area-inset-left));
   z-index: 15;
   pointer-events: none;
   opacity: 0;
@@ -267,8 +268,8 @@ body {
 /* ---------- Compact Corner Audio Dock ---------- */
 .audio-dock {
   position: fixed;
-  bottom: 22px;
-  right: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  right: calc(22px + env(safe-area-inset-right));
   z-index: 25;
   display: flex;
   flex-direction: column;
@@ -338,6 +339,7 @@ body {
 
 .audio-popover {
   width: 268px;
+  max-width: calc(100vw - 32px);
   padding: 14px 16px;
   border-radius: 14px;
   border: 1px solid var(--ui-border);
@@ -410,7 +412,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding-bottom: clamp(4.5rem, 11vh, 7.5rem);
+  padding-bottom: calc(clamp(4.5rem, 11vh, 7.5rem) + env(safe-area-inset-bottom));
   opacity: 0;
   transform: translateY(12px);
   transition: opacity 1.3s ease, transform 1.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -424,7 +426,7 @@ body {
 .ending-line {
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   font-size: clamp(1.35rem, 3.0vw, 2.15rem);
   letter-spacing: 0.04em;
   text-align: center;
@@ -461,20 +463,20 @@ body {
 
 @media (max-width: 640px) {
   .phase-caption {
-    top: 18px;
-    left: 18px;
+    top: calc(18px + env(safe-area-inset-top));
+    left: calc(18px + env(safe-area-inset-left));
     font-size: 0.84rem;
   }
   .interact-hint {
     display: none;
   }
   .scroll-rail {
-    right: 12px;
+    right: calc(12px + env(safe-area-inset-right));
     height: 82px;
   }
   .audio-dock {
-    bottom: 16px;
-    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    right: calc(16px + env(safe-area-inset-right));
   }
   .dock-btn {
     width: 44px;
@@ -490,4 +492,18 @@ body {
   .sound-bars.is-playing i {
     animation: none;
   }
+}
+
+.webgl-fallback {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  text-align: center;
+  background: #0b1322;
+  color: var(--ui-ink);
 }

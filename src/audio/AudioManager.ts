@@ -11,8 +11,8 @@ export interface AudioStateSnapshot {
 }
 
 const AUDIO_CANDIDATES = [
-  '/audio/dandelions-ruth-b.mp3',
   '/audio/dandelions.mp3',
+  '/audio/dandelions-ruth-b.mp3',
   '/audio/Ruth B. - Dandelions (Audio).mp3',
 ];
 
@@ -26,6 +26,8 @@ export class AudioManager {
   private candidateIndex = 0;
   private objectUrl: string | null = null;
   private wantAutoPlay = false;
+  private wasPlayingBeforeHide = false;
+  private wasAmbientEnabledBeforeHide = false;
   private listeners = new Set<(state: AudioStateSnapshot) => void>();
 
   constructor() {
@@ -73,6 +75,8 @@ export class AudioManager {
       this.status = 'unavailable';
       this.emit();
     });
+
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
   }
 
   public getSnapshot(): AudioStateSnapshot {
@@ -185,8 +189,28 @@ export class AudioManager {
     this.ambient.setVolume(this.ambientVolume);
     this.emit();
   }
+  private handleVisibilityChange = (): void => {
+    if(document.hidden){
+      this.wasPlayingBeforeHide = !this.audio.paused && this.status === 'playing';
+      this.wasAmbientEnabledBeforeHide = this.ambient.isEnabled();
+      if(this.wasPlayingBeforeHide){
+        this.audio.pause();
+      }
+      this.ambient.suspend();
 
+    }else{
+      if(this.wasPlayingBeforeHide){
+        this.wasPlayingBeforeHide = false;
+        this.audio.play().catch(() => {});
+      }
+      if (this.wasAmbientEnabledBeforeHide){
+        this.wasAmbientEnabledBeforeHide= false;
+        this.ambient.resume();
+      }
+    }
+  };
   public dispose(): void {
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     this.audio.pause();
     this.audio.src = '';
     if (this.objectUrl) {

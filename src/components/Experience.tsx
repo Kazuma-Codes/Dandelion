@@ -28,6 +28,7 @@ export const Experience: React.FC = () => {
 
   const [entered, setEntered] = useState(false);
   const [motionPaused, setMotionPaused] = useState(false);
+  const [webglError, setWebglError] = useState(false);
   const [hudState, setHudState] = useState<{ progress: number; phase: MeadowPhase }>({
     progress: 0,
     phase: 'morning',
@@ -68,11 +69,17 @@ export const Experience: React.FC = () => {
 
     const quality = detectQualityProfile();
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !quality.isMobile,
-      powerPreference: 'high-performance',
-      alpha: false,
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !quality.isMobile,
+        powerPreference: 'high-performance',
+        alpha: false,
+      });
+    } catch {
+      setWebglError(true);
+      return;
+    }
     renderer.setPixelRatio(quality.pixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
@@ -273,6 +280,15 @@ export const Experience: React.FC = () => {
   };
 
   const showEnding = entered && hudState.progress > 0.92;
+
+  if (webglError) {
+    return (
+      <main className="webgl-fallback">
+        <h1>DANDELIONS</h1>
+        <p>Your browser could not start 3D graphics (WebGL). Try opening this link in Safari or Chrome.</p>
+      </main>
+    );
+  }
 
   return (
     <div className="experience-root">
