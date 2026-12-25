@@ -142,7 +142,16 @@ export class AmbientSounds {
   public isEnabled(): boolean {
     return this.enabled;
   }
-
+  public suspend(): void{
+    if(this.ctx && this.ctx.state==="running"){
+      this.ctx.suspend().catch(()=> {});
+    }
+  }
+  public resume(): void {
+    if (this.ctx && this.ctx.state === 'suspended' && this.enabled) {
+      this.ctx.resume().catch(() => {});
+    }
+  }
   public dispose(): void {
     if (this.ctx) {
       this.ctx.close().catch(() => {});
